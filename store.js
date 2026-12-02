@@ -2,7 +2,7 @@
 //   supabaseStore: gemeinsamer Haushalt über Supabase (gleiche Anmeldung und gleicher Haushalt wie die Speisekammer)
 //   demoStore:     nur auf diesem Gerät (localStorage) mit Beispieldaten, zum Ausprobieren ohne Konto
 // Beträge sind in der App Cent (ganze Zahl), in der Datenbank numeric(12,2) in Euro.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { toCents, fromCents, todayIso, addDays, addMonths, nthDue, bookDueLocal, nextFrom, accountBalance } from './logic.js';
 
 const uid = () => crypto.randomUUID?.() ?? 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2);

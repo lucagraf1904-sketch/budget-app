@@ -54,7 +54,7 @@ async function newPage(opts = {}) {
 const shot = async (page, name, fullPage = true) => { if (OUT) await page.screenshot({ path: join(OUT, name + '.png'), fullPage }); };
 
 const page = await newPage();
-await page.goto('http://app.test/budget/?demo=1');
+await page.goto('http://app.test/?demo=1');
 await page.waitForSelector('#view-home .band');
 await page.waitForTimeout(300);
 await shot(page, '01-uebersicht');
@@ -520,20 +520,20 @@ assert.ok(booked2 >= st.booked && booked2 <= st.booked + 2, `keine Doppelbuchung
 
 // Dunkelmodus und Desktop
 const dark = await newPage({ colorScheme: 'dark' });
-await dark.goto('http://app.test/budget/?demo=1'); await dark.waitForSelector('#view-home .band'); await dark.waitForTimeout(200);
+await dark.goto('http://app.test/?demo=1'); await dark.waitForSelector('#view-home .band'); await dark.waitForTimeout(200);
 await shot(dark, '10-dunkel');
 const wide = await newPage({ viewport: { width: 1280, height: 900 } });
-await wide.goto('http://app.test/budget/?demo=1'); await wide.waitForSelector('#view-home .band'); await wide.waitForTimeout(200);
+await wide.goto('http://app.test/?demo=1'); await wide.waitForSelector('#view-home .band'); await wide.waitForTimeout(200);
 await shot(wide, '11-desktop');
 // Normaler Link nach der Demo: keine Demo mehr (früher blieb sie hängen)
 const after = await newPage();
-await after.goto('http://app.test/budget/?demo=1'); await after.waitForSelector('#view-home .band');
+await after.goto('http://app.test/?demo=1'); await after.waitForSelector('#view-home .band');
 await after.evaluate(() => localStorage.setItem('haushaltskasse.mode', 'demo')); // Zustand aus älterer Version
-await after.goto('http://app.test/budget/'); await after.waitForSelector('#auth:not(.hidden)');
+await after.goto('http://app.test/'); await after.waitForSelector('#auth:not(.hidden)');
 assert.equal(await after.evaluate(() => localStorage.getItem('haushaltskasse.mode')), null, 'alter Demo-Schalter entfernt');
 // Anmeldeseite (ohne Demo; Supabase ist hier nicht erreichbar)
 const login = await newPage();
-await login.goto('http://app.test/budget/'); await login.waitForSelector('#auth:not(.hidden)'); await shot(login, '12-anmeldung');
+await login.goto('http://app.test/'); await login.waitForSelector('#auth:not(.hidden)'); await shot(login, '12-anmeldung');
 
 await browser.close();
 const relevant = errors.filter(e => !/esm\.sh|net::ERR_FAILED|Failed to load resource/.test(e));

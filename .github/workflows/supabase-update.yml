@@ -1,0 +1,60 @@
+# Haushaltskasse: supabase/budget.sql nach jedem Push auf main ausführen, wenn sich die Datei geändert hat.
+# Einrichtung: Secret SUPABASE_DB_URL (siehe README.md). Fehlt es, wird der Schritt übersprungen.
+name: Supabase aktualisieren
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/budget.sql'
+      - '.github/workflows/supabase-update.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-update-budget
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PGCONNECT_TIMEOUT: '20'
+      PGAPPNAME: github-supabase-update-budget
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret vorhanden?
+        id: check
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::notice title=Datenbank nicht aktualisiert::Secret SUPABASE_DB_URL fehlt (siehe README.md). Bis dahin supabase/budget.sql von Hand im SQL Editor ausführen."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: psql bereitstellen
+        if: steps.check.outputs.ok == 'true'
+        run: command -v psql || (sudo apt-get update -q && sudo apt-get install -y -q postgresql-client)
+      - name: Verbindung testen
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          case "$SUPABASE_DB_URL" in
+            postgres://*|postgresql://*) ;;
+            *) echo "::error title=SUPABASE_DB_URL ungültig::Adresse muss mit postgresql:// beginnen (Supabase → Connect → Session pooler → URI)."; exit 1 ;;
+          esac
+          if ! echo "$SUPABASE_DB_URL" | grep -qE '^postgres(ql)?://[^:/@]+:[^@]+@'; then
+            echo "::error title=Passwort fehlt::In SUPABASE_DB_URL fehlt das Passwort."; exit 1
+          fi
+          timeout 60 psql "$SUPABASE_DB_URL" -w --no-psqlrc -v ON_ERROR_STOP=1 -tA -c "select 'Verbindung ok: ' || current_user" </dev/null \
+            || { echo "::error title=Keine Verbindung zur Datenbank::Session pooler (Port 5432) verwenden und Passwort prüfen."; exit 1; }
+      - name: budget.sql ausführen (alles oder nichts)
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          timeout 300 psql "$SUPABASE_DB_URL" -w --no-psqlrc -v ON_ERROR_STOP=1 --single-transaction -q \
+            -c "set lock_timeout = '30s'" -c "set statement_timeout = '4min'" -f supabase/budget.sql </dev/null \
+            || { echo "::error title=budget.sql nicht ausgeführt::Es wurde nichts geändert (alles oder nichts)."; exit 1; }
+          echo "::notice title=Datenbank aktualisiert::supabase/budget.sql wurde ausgeführt."

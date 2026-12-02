@@ -1,5 +1,5 @@
 // Haushaltskasse: Hauptmodul. Ansichten, Schnellerfassung, Fixkosten, Versicherungen, Auswertung, Einstellungen.
-import { SUPABASE_URL } from '../config.js';
+import { SUPABASE_URL } from './config.js';
 import { createSupabaseStore, createDemoStore } from './store.js';
 import { EXPENSE_GROUPS, INCOME_GROUPS, cat, group, groupOf, subsOf, catPath, groupsFor, setCustomCategories, CONTRACT_TYPES, contractType, contractLabel } from './categories.js';
 import {
@@ -1346,7 +1346,7 @@ function openSettings(focus) {
       ${store.mode === 'supabase' ? `<p>${esc(hh?.name ?? '')}</p><p class="tiny muted">Mit diesem Code tritt dein Partner oder deine Partnerin bei (in der Speisekammer oder hier beim ersten Anmelden):</p><p class="code">${esc(hh?.join_code ?? '')}</p>` : '<p class="muted">Demo: Daten bleiben nur auf diesem Gerät.</p>'}
     </section>
     <section class="set-group"><h3>Daten</h3>
-      <div class="row wrap"><button class="btn" data-act="csv">Buchungen als CSV (Excel)</button><a class="btn" href="../">Zur Speisekammer</a></div>
+      <div class="row wrap"><button class="btn" data-act="csv">Buchungen als CSV (Excel)</button><a class="btn" href="https://lucagraf1904-sketch.github.io/essensplan-app/">Zur Speisekammer</a></div>
     </section>
     <section class="set-group"><h3>Konto</h3>
       <div class="row wrap">${store.mode === 'supabase' ? '<button class="btn" data-act="logout">Abmelden</button>' : '<button class="btn" data-act="demo-reset">Beispieldaten neu laden</button><button class="btn" data-act="demo-exit">Demo beenden</button>'}</div>

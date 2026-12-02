@@ -1,10 +1,11 @@
 # Haushaltskasse einrichten (einmalig, ca. 10 Minuten)
 
-> **Neu:** Updates in Supabase gehen auch automatisch. Einmal einrichten nach `anleitung/automatik-setup.md`, danach führt GitHub `budget.sql` und das Deployment der KI-Funktion nach jedem Merge selbst aus. Die Schritte unten sind dann nur noch für die allererste Einrichtung nötig.
+> **Neu:** Updates in Supabase gehen auch automatisch. Einmal einrichten in diesem Repo: Secret `SUPABASE_DB_URL` anlegen (siehe `README.md`), danach führt GitHub `budget.sql` nach jedem Merge selbst aus. Die KI-Funktion `ai` wird im Repo `essensplan-app` deployt. Die Schritte unten sind dann nur noch für die allererste Einrichtung nötig.
 
-Die Haushaltskasse liegt unter `/budget/` im selben Repo wie die Speisekammer, also z. B.
-`https://<dein-github-name>.github.io/essensplan-app/budget/`. Sie nutzt dasselbe Supabase-Projekt, dieselbe Anmeldung und denselben Haushalt.
-Ohne Einrichtung kannst du sie mit `…/budget/?demo=1` sofort mit Beispieldaten ausprobieren (nur auf dem Gerät, ohne KI).
+Die Haushaltskasse hat ein eigenes Repo (`budget-app`, vorher Ordner `/budget/` im Repo `essensplan-app` der Speisekammer), also z. B.
+`https://<dein-github-name>.github.io/budget-app/`. Sie nutzt dasselbe Supabase-Projekt, dieselbe Anmeldung und denselben Haushalt wie die Speisekammer.
+Ohne Einrichtung kannst du sie mit `…/?demo=1` sofort mit Beispieldaten ausprobieren (nur auf dem Gerät, ohne KI).
+Voraussetzung: `supabase/schema.sql` der Speisekammer ist schon ausgeführt. Die Function `ai` und `schema.sql` liegen weiter im Repo `essensplan-app`.
 
 ## 1. Datenbank (Pflicht)
 1. Supabase-Dashboard → **SQL Editor** → Inhalt von `supabase/budget.sql` einfügen → **Run**.
@@ -13,7 +14,7 @@ Ohne Einrichtung kannst du sie mit `…/budget/?demo=1` sofort mit Beispieldaten
 
 ## 2. KI-Funktion aktualisieren (für Police fragen und Bon-Foto)
 Die Funktion `ai` der Speisekammer wurde erweitert (neue Aktion `policy`, neue Foto-Arten `expense` und `doc`). Ohne Update meldet die App „Unbekannte Aktion“ bzw. „Unbekannte Foto-Art“.
-1. Dashboard → *Edge Functions* → `ai` → Code durch den aktuellen Inhalt von `supabase/functions/ai/index.ts` ersetzen → **Deploy**.
+1. Dashboard → *Edge Functions* → `ai` → Code durch den aktuellen Inhalt von `supabase/functions/ai/index.ts` aus dem Repo `essensplan-app` ersetzen → **Deploy**.
 2. Neue Schlüssel sind nicht nötig (weiter Cloudflare Workers AI, siehe `anleitung/ai-setup.md`).
 
 ## 3. Auf dem Handy

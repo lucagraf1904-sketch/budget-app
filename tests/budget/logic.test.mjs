@@ -1,8 +1,8 @@
 // Tests der reinen Rechenfunktionen: node --test tests/budget
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { transferFlow, potForecast, potRateSuggestion, accountBalance, accountPending, accountEffect, etfValue, etfGain, isValidIsin, inScope, defaultOwner, sumsToTx, byAccount, pantryDone, potBalances, potPlan, monthsUntil, groupPantry, similarTx, parseAmount, addMonths, nthDue, occurrences, bookDueLocal, monthSummary, noticeInfo, budgetLevel, toCsv, nextFrom, monthlyCents, isIso, matches } from '../../budget/logic.js';
-import { rank, chunkPages, selectExcerpts, queryTerms } from '../../budget/retrieval.js';
+import { transferFlow, potForecast, potRateSuggestion, accountBalance, accountPending, accountEffect, etfValue, etfGain, isValidIsin, inScope, defaultOwner, sumsToTx, byAccount, pantryDone, potBalances, potPlan, monthsUntil, groupPantry, similarTx, parseAmount, addMonths, nthDue, occurrences, bookDueLocal, monthSummary, noticeInfo, budgetLevel, toCsv, nextFrom, monthlyCents, isIso, matches } from '../../logic.js';
+import { rank, chunkPages, selectExcerpts, queryTerms } from '../../retrieval.js';
 
 test('Beträge lesen', () => {
   const cases = { '12,50': 1250, '12.5': 1250, '1.234,56': 123456, '1,234.56': 123456, '1234': 123400, '1.234': 123400, '0,99 €': 99, ' 7 ': 700, '+3,1': 310, ',5': 50 };
